@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAYDA BOL RAHA THA</title>
+<style>
+:root{--bg:#fff3b0;--ink:#161616;--card:#fff;--hot:#ff3d5a;--pop:#ffd400}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1800;--ink:#f6f1d0;--card:#26230a;--hot:#ff5c75;--pop:#ffd400}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.4}
+header{padding:28px 16px 18px;text-align:center}
+h1{margin:0;font-family:Impact,"Arial Black",sans-serif;font-weight:900;font-size:clamp(34px,9vw,72px);letter-spacing:1px;line-height:1;text-shadow:4px 4px 0 var(--pop)}
+header p{margin:10px 0 0;font-size:15px;opacity:.8}
+main{max-width:1000px;margin:0 auto;padding:0 14px 60px}
+button,.btn{font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--ink);background:var(--pop);color:#161616;padding:9px 14px;border-radius:8px;text-decoration:none;display:inline-block;box-shadow:3px 3px 0 var(--ink)}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button.alt{background:var(--card);color:var(--ink)}
+.bar{display:flex;justify-content:center;margin-bottom:18px}
+#up{display:none;background:var(--card);border:3px solid var(--ink);border-radius:10px;padding:16px;margin:0 auto 24px;max-width:520px;box-shadow:5px 5px 0 var(--ink)}
+#up.open{display:block}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=file]{width:100%;padding:10px;border:3px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#pv{max-width:100%;max-height:220px;margin-top:10px;border-radius:8px;display:none}
+#msg{margin-top:10px;font-weight:700;min-height:1.4em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer;background:#0002}
+.card .in{padding:10px 12px 12px}
+.card h3{margin:0 0 8px;font-size:18px;word-break:break-word}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn,.row button{padding:6px 10px;font-size:14px}
+.single{max-width:640px;margin:0 auto;text-align:center}
+.single img{max-width:100%;max-height:70vh;border:3px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink)}
+.single h2{font-size:28px;margin:18px 0 12px;word-break:break-word}
+.single .row{justify-content:center}
+.empty{text-align:center;padding:40px 10px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>JAYDA BOL RAHA THA</h1>
+  <p>Dost ki photos, ek link me.</p>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ====== YAHAN APNA FIREBASE CONFIG PASTE KARO ======
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+// ===================================================
+
+const app = document.getElementById('app');
+const db = (firebase.initializeApp(firebaseConfig), firebase.firestore());
+const col = db.collection('photos');
+const MAX_CHARS = 900000; // Firestore doc limit ~1MB
+
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shareLink(id){return location.origin+location.pathname+'?id='+id}
+function fileName(n){return (n||'photo').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'.jpg'}
+
+// image -> compressed JPEG text (data URL) that fits in Firestore
+function compress(file){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{
+      let max=1000,q=0.8;
+      for(let i=0;i<8;i++){
+        const s=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+        x.drawImage(img,0,0,c.width,c.height);
+        const d=c.toDataURL('image/jpeg',q);
+        if(d.length<MAX_CHARS) return res(d);
+        max*=0.8;q=Math.max(0.5,q-0.07);
+      }
+      rej(new Error('Image bahut badi hai'));
+    };
+    img.onerror=()=>rej(new Error('Image padh nahi payi'));
+    img.src=URL.createObjectURL(file);
+  });
+}
+
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);toast('Link copy ho gaya')}
+  catch(e){prompt('Link copy karo:',text)}
+}
+window.copyLink=id=>copy(shareLink(id));
+
+// ---------- single photo page ----------
+async function showSingle(id){
+  app.innerHTML='<div class="empty">Load ho raha hai...</div>';
+  try{
+    const d=await col.doc(id).get();
+    if(!d.exists){app.innerHTML='<div class="empty">Ye photo nahi mili.<br><br><a class="btn" href="'+location.pathname+'">Home</a></div>';return}
+    const p=d.data();
+    document.title=p.name+' | JAYDA BOL RAHA THA';
+    app.innerHTML='<div class="single"><img src="'+p.data+'" alt="'+esc(p.name)+'"><h2>'+esc(p.name)+'</h2><div class="row"><a class="btn" href="'+p.data+'" download="'+fileName(p.name)+'">Download</a><button class="alt" onclick="copyLink(\''+id+'\')">Link copy</button><a class="btn alt" href="'+location.pathname+'">Saari photos</a></div></div>';
+  }catch(e){app.innerHTML='<div class="empty">Error: '+esc(e.message)+'</div>'}
+}
+
+// ---------- gallery page ----------
+function showHome(){
+  app.innerHTML=`
+  <div class="bar"><button id="tg">+ Nayi photo daalo</button></div>
+  <section id="up">
+    <label for="nm">Naam</label>
+    <input type="text" id="nm" maxlength="60" placeholder="Jaise: Jayda ki funny photo">
+    <label for="fl">Photo</label>
+    <input type="file" id="fl" accept="image/*">
+    <img id="pv" alt="Preview">
+    <div style="margin-top:12px"><button id="sv">Save karo</button></div>
+    <div id="msg"></div>
+  </section>
+  <div id="list" class="grid"></div>`;
+  const up=document.getElementById('up'),fl=document.getElementById('fl'),pv=document.getElementById('pv'),msg=document.getElementById('msg');
+  document.getElementById('tg').onclick=()=>up.classList.toggle('open');
+  fl.onchange=()=>{const f=fl.files[0];if(f){pv.src=URL.createObjectURL(f);pv.style.display='block'}};
+  document.getElementById('sv').onclick=async()=>{
+    const name=document.getElementById('nm').value.trim(),f=fl.files[0];
+    if(!name||!f){msg.textContent='Naam aur photo dono chahiye.';return}
+    msg.textContent='Compress ho rahi hai...';
+    try{
+      const data=await compress(f);
+      msg.textContent='Save ho rahi hai...';
+      await col.add({name,data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      msg.textContent='Ho gaya!';
+      document.getElementById('nm').value='';fl.value='';pv.style.display='none';
+      up.classList.remove('open');
+    }catch(e){msg.textContent='Error: '+e.message}
+  };
+  const list=document.getElementById('list');
+  col.orderBy('createdAt','desc').onSnapshot(s=>{
+    if(s.empty){list.innerHTML='<div class="empty" style="grid-column:1/-1">Abhi koi photo nahi. Upar se pehli daalo.</div>';return}
+    list.innerHTML=s.docs.map(d=>{
+      const p=d.data(),id=d.id;
+      return '<div class="card"><a href="?id='+id+'"><img src="'+p.data+'" alt="'+esc(p.name)+'" loading="lazy"></a><div class="in"><h3>'+esc(p.name)+'</h3><div class="row"><a class="btn" href="'+p.data+'" download="'+fileName(p.name)+'">Download</a><button class="alt" onclick="copyLink(\''+id+'\')">Link</button></div></div></div>';
+    }).join('');
+  },e=>{list.innerHTML='<div class="empty" style="grid-column:1/-1">Error: '+esc(e.message)+'</div>'});
+}
+
+const id=new URLSearchParams(location.search).get('id');
+id?showSingle(id):showHome();
+</script>
+</body>
+</html>
