@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAYDA BOL RAHA THA</title>
+<style>
+:root{--bg:#fff;--ink:#0f0f0f;--sub:#606060;--chip:#f0f0f0;--line:#e5e5e5;--sky:#38b6ff;--skyd:#0a8fd8;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f0f;--ink:#f1f1f1;--sub:#aaa;--chip:#272727;--line:#303030;--card:#181818}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,"Segoe UI",Arial,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:900;font-size:15px;letter-spacing:.3px;white-space:nowrap}
+.logo b{background:var(--sky);width:34px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:15px}
+.sbox{flex:1;display:flex;max-width:560px;margin:0 auto}
+.sbox input{flex:1;min-width:0;padding:8px 14px;border:1px solid var(--line);border-radius:20px 0 0 20px;background:var(--bg);color:var(--ink);font:inherit}
+.sbox button{padding:0 16px;border:1px solid var(--line);border-left:0;border-radius:0 20px 20px 0;background:var(--chip)}
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:transparent;font-size:20px}
+.ib:hover{background:var(--chip)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px;scrollbar-width:none;position:sticky;top:53px;background:var(--bg);z-index:10}
+.chip{border:0;background:var(--chip);padding:7px 14px;border-radius:8px;white-space:nowrap;font-size:14px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg)}
+main{padding:4px 12px 50px;max-width:1400px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 14px}
+.v a{text-decoration:none;color:inherit;display:block}
+.v img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--chip);display:block}
+.v h3{margin:10px 0 3px;font-size:15px;line-height:1.3;font-weight:600;word-break:break-word}
+.v p{margin:0;font-size:13px;color:var(--sub)}
+.tag{display:inline-block;background:var(--chip);padding:2px 8px;border-radius:6px;margin-right:6px;font-size:12px}
+.msg{text-align:center;padding:50px 10px;color:var(--sub)}
+.watch{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1200px;margin:0 auto}
+@media(min-width:950px){.watch{grid-template-columns:minmax(0,1fr) 340px}}
+.big{width:100%;max-height:75vh;object-fit:contain;background:#000;border-radius:12px;display:block}
+.watch h1{font-size:20px;margin:12px 0 6px;word-break:break-word}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.btn{border:0;background:var(--chip);padding:9px 16px;border-radius:20px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-block}
+.btn.p{background:var(--sky);color:#04111a}
+.side .v{margin-bottom:14px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.open{display:flex}
+.panel{background:var(--bg);width:100%;max-width:460px;max-height:92vh;overflow:auto;border-radius:14px;padding:18px;border:1px solid var(--line)}
+.panel h2{margin:0 0 6px}
+.panel h4{margin:18px 0 6px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.panel input,.panel select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#pv{max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:none}
+#st{font-size:13px;margin:6px 0 0}
+#um{margin-top:10px;font-weight:600;min-height:1.3em;word-break:break-word}
+.mrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mrow img{width:64px;height:36px;object-fit:cover;border-radius:6px;background:var(--chip)}.mrow div{flex:1;min-width:0;font-size:14px;word-break:break-word}.mrow small{color:var(--sub);display:block}.del{border:0;background:#d93025;color:#fff;padding:6px 10px;border-radius:8px;font-weight:600}#pe{color:#d93025;font-weight:600;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.show{opacity:1}
+@media(max-width:560px){.logo span{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./"><b>🌚</b><span>JAYDA BOL RAHA THA</span></a>
+  <form class="sbox" id="sf"><input id="q" type="search" placeholder="Search photos or categories" aria-label="Search"><button type="submit" aria-label="Search">🔍</button></form>
+  <button class="ib" id="gear" aria-label="Settings">⚙️</button>
+</header>
+<div id="chips" class="chips" hidden></div>
+<main id="app"></main>
+
+<div class="modal" id="md">
+  <div class="panel" role="dialog" aria-label="Settings">
+    <div class="row" style="justify-content:space-between;margin:0"><h2>Settings</h2><button class="ib" id="cl" aria-label="Close">✕</button></div>
+    <div id="lock"><label for="pin">Enter PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><div class="row"><button class="btn p" id="pk">Unlock</button></div><div id="pe"></div></div>
+    <div id="inner" hidden>
+    <div id="st">Checking Firestore...</div>
+    <h4>Upload a new photo</h4>
+    <label for="nm">Name</label>
+    <input id="nm" type="text" maxlength="60" placeholder="e.g. Jayda funny photo">
+    <label for="ct">Category</label>
+    <select id="ct"></select>
+    <input id="nc" type="text" maxlength="24" placeholder="New category name" style="display:none;margin-top:8px">
+    <label for="fl">Photo</label>
+    <input id="fl" type="file" accept="image/*">
+    <img id="pv" alt="Preview">
+    <div class="row"><button class="btn p" id="sv">Save</button></div>
+    <div id="um"></div>
+    <h4>Manage photos</h4>
+    <div id="mg"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDH6dSPVQaJqgrPYAXI5r-lCfQ66KhRVNw",
+  authDomain: "jayda-bol-raha-tha.firebaseapp.com",
+  projectId: "jayda-bol-raha-tha",
+  storageBucket: "jayda-bol-raha-tha.firebasestorage.app",
+  messagingSenderId: "20597902221",
+  appId: "1:20597902221:web:a7d696793b9839d6128bc4"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const photos=db.collection('photos'), full=db.collection('full'); // photos = name + category + small thumb, full = full image (text)
+const DEFAULT_CATS=['Funny','🌚','Kid','Savage','Cute','Other'];
+const $=id=>document.getElementById(id);
+const app=$('app');
+let all=[], cat='All', term='';
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fname=n=>(n||'photo').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'.jpg';
+const link=id=>location.origin+location.pathname+'?id='+id;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)};
+const when=p=>p.createdAt&&p.createdAt.toDate?p.createdAt.toDate().toLocaleDateString():'just now';
+window.cp=async id=>{try{await navigator.clipboard.writeText(link(id));toast('Link copied')}catch(e){prompt('Copy link:',link(id))}};
+
+// image -> JPEG text (data URL), max side + size limit
+function shrink(file,max,q,limit){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{
+      for(let i=0;i<8;i++){
+        const s=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+        const d=c.toDataURL('image/jpeg',q);
+        if(d.length<limit)return res(d);
+        max*=.8;q=Math.max(.5,q-.07);
+      }
+      rej(new Error('Image is too large'));
+    };
+    img.onerror=()=>rej(new Error('Could not read image'));
+    img.src=URL.createObjectURL(file);
+  });
+}
+
+// ---------- cards ----------
+const card=p=>'<div class="v"><a href="?id='+p.id+'"><img src="'+(p.thumb||p.data)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3><p><span class="tag">'+esc(p.cat||'Other')+'</span>'+when(p)+'</p></a></div>';
+
+// ---------- home ----------
+function cats(){return [...new Set([...DEFAULT_CATS,...all.map(p=>p.cat).filter(Boolean)])]}
+function drawChips(){
+  const c=$('chips');c.hidden=false;
+  c.innerHTML=['All',...cats()].map(x=>'<button class="chip'+(x===cat?' on':'')+'" data-c="'+esc(x)+'">'+esc(x)+'</button>').join('');
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawChips();drawGrid()});
+  const s=$('ct');s.innerHTML=cats().map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__new">+ New category</option>';
+}
+function drawGrid(){
+  const t=term.toLowerCase();
+  const l=all.filter(p=>(cat==='All'||p.cat===cat)&&(!t||(p.name||'').toLowerCase().includes(t)||(p.cat||'').toLowerCase().includes(t)));
+  app.innerHTML=l.length?'<div class="grid">'+l.map(card).join('')+'</div>':'<div class="msg">'+(all.length?'Nothing found.':'No photos yet. Add one from Settings (⚙️).')+'</div>';
+}
+function home(){
+  app.innerHTML='<div class="msg">Loading...</div>';
+  photos.orderBy('createdAt','desc').onSnapshot(s=>{
+    all=s.docs.map(d=>({id:d.id,...d.data()}));
+    drawChips();drawGrid();
+  },e=>{app.innerHTML='<div class="msg">Firestore error: '+esc(e.message)+'<br><br>Create the Firestore database and publish the rules in the Firebase console.</div>'});
+}
+
+// ---------- watch page ----------
+async function watch(id){
+  $('chips').hidden=true;
+  app.innerHTML='<div class="msg">Loading...</div>';
+  try{
+    const [m,f]=await Promise.all([photos.doc(id).get(),full.doc(id).get()]);
+    if(!m.exists){app.innerHTML='<div class="msg">Photo not found.<br><br><a class="btn p" href="./">Home</a></div>';return}
+    const p={id,...m.data()};
+    const data=f.exists?f.data().data:(p.data||p.thumb);
+    document.title=p.name+' | JAYDA BOL RAHA THA';
+    app.innerHTML='<div class="watch"><div><img class="big" src="'+data+'" alt="'+esc(p.name)+'"><h1>'+esc(p.name)+'</h1><div class="row"><span class="tag">'+esc(p.cat||'Other')+'</span><span style="color:var(--sub);font-size:13px">'+when(p)+'</span></div><div class="row"><a class="btn p" href="'+data+'" download="'+fname(p.name)+'">⬇ Download</a><button class="btn" onclick="cp(\''+id+'\')">🔗 Copy link</button><a class="btn" href="./">Home</a></div></div><div class="side" id="sd"></div></div>';
+    const s=await photos.orderBy('createdAt','desc').limit(12).get();
+    $('sd').innerHTML=s.docs.filter(d=>d.id!==id).map(d=>card({id:d.id,...d.data()})).join('');
+  }catch(e){app.innerHTML='<div class="msg">Error: '+esc(e.message)+'</div>'}
+}
+
+// ---------- settings / upload ----------
+const PIN='4829';let unlocked=false;
+function gate(){$('lock').hidden=unlocked;$('inner').hidden=!unlocked;if(unlocked){check();manage()}else{$('pin').value='';$('pe').textContent='';setTimeout(()=>$('pin').focus(),50)}}
+$('gear').onclick=()=>{$('md').classList.add('open');gate()};
+$('pk').onclick=()=>{if($('pin').value===PIN){unlocked=true;gate()}else{$('pe').textContent='Wrong PIN'}};
+$('pin').onkeydown=e=>{if(e.key==='Enter')$('pk').click()};
+async function manage(){
+  const mg=$('mg');mg.textContent='Loading...';
+  try{
+    const s=await photos.orderBy('createdAt','desc').get();
+    mg.innerHTML=s.empty?'<div class="msg" style="padding:14px">No photos.</div>':s.docs.map(d=>{const p=d.data();return '<div class="mrow"><img src="'+(p.thumb||p.data||'')+'" alt=""><div>'+esc(p.name)+'<small>'+esc(p.cat||'Other')+'</small></div><button class="del" data-id="'+d.id+'">Delete</button></div>'}).join('');
+    mg.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{
+      if(!confirm('Delete this photo? This cannot be undone.'))return;
+      b.disabled=true;
+      try{const bt=db.batch();bt.delete(photos.doc(b.dataset.id));bt.delete(full.doc(b.dataset.id));await bt.commit();toast('Deleted');manage()}
+      catch(e){b.disabled=false;toast('Error: '+e.message)}
+    });
+  }catch(e){mg.textContent='Error: '+e.message}
+}
+$('cl').onclick=()=>$('md').classList.remove('open');
+$('md').onclick=e=>{if(e.target===$('md'))$('md').classList.remove('open')};
+$('ct').onchange=()=>{$('nc').style.display=$('ct').value==='__new'?'block':'none'};
+$('fl').onchange=()=>{const f=$('fl').files[0];if(f){$('pv').src=URL.createObjectURL(f);$('pv').style.display='block'}};
+$('sf').onsubmit=e=>{e.preventDefault();term=$('q').value.trim();if(!$('chips').hidden){drawGrid()}else{location.href='./'}};
+$('q').oninput=()=>{term=$('q').value.trim();if(!$('chips').hidden)drawGrid()};
+
+async function check(){
+  const st=$('st');st.textContent='Checking Firestore...';
+  try{await photos.limit(1).get();st.textContent='✅ Firestore connected.';st.style.color='#1a9b3c'}
+  catch(e){st.textContent='❌ Firestore not connected: '+e.message;st.style.color='#d93025'}
+}
+$('sv').onclick=async()=>{
+  const um=$('um'),name=$('nm').value.trim(),f=$('fl').files[0];
+  let c=$('ct').value;if(c==='__new')c=$('nc').value.trim();
+  if(!name||!f||!c){um.textContent='Name, category and photo are required.';return}
+  $('sv').disabled=true;um.textContent='Compressing...';
+  try{
+    const data=await shrink(f,1000,.8,700000), thumb=await shrink(f,420,.7,60000);
+    um.textContent='Saving...';
+    const ref=photos.doc(), b=db.batch();
+    b.set(ref,{name,cat:c,thumb,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    b.set(full.doc(ref.id),{data});
+    await b.commit();manage();
+    um.textContent='✅ Saved! Link: '+link(ref.id);
+    $('nm').value='';$('fl').value='';$('pv').style.display='none';$('nc').value='';
+  }catch(e){um.textContent='❌ Error: '+e.message}
+  $('sv').disabled=false;
+};
+
+const id=new URLSearchParams(location.search).get('id');
+id?watch(id):home();
+</script>
+</body>
+</html>
